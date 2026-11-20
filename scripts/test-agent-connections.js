@@ -272,7 +272,7 @@ console.log('agent-connections tests\n');
     const loginRes = await request({
       ...base, path: '/api/login', method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-    }, { username: 'jordan', password: process.env.JORDAN_PASSWORD || process.env.ADMIN_PASSWORD || 'changeme' });
+    }, { username: 'jordan', password: process.env.JORDAN_PASSWORD || process.env.ADMIN_PASSWORD });
     const cookie = (loginRes.headers['set-cookie'] || [])[0];
     assert(loginRes.status === 200, 'login as jordan succeeds', JSON.stringify(loginRes.body));
 
