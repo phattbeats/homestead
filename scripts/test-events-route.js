@@ -104,7 +104,7 @@ async function main() {
     const login = await httpRequest(base, {
       path: '/api/login', method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-    }, JSON.stringify({ username: 'jordan', password: process.env.JORDAN_PASSWORD || 'changeme' }));
+    }, JSON.stringify({ username: 'jordan', password: process.env.JORDAN_PASSWORD || process.env.ADMIN_PASSWORD }));
     assertEq(login.status, 200, 'login as jordan succeeds');
     const cookie = (login.headers['set-cookie'] || [])[0];
     assert(!!cookie, 'login returns a session cookie');
