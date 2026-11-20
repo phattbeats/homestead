@@ -18,8 +18,8 @@ The built-in agent that ships with Homestead. Lives in this directory.
 ## Authoring rules
 
 - SOUL.md and IDENTITY.md are canon. Edit by PR. Review by Ledger (the COO agent).
-- the owner has final say on personality changes; per the AGENTS.md commit identity policy, every commit on a `phattbeats/*` repo is `phattbeats <21150921+phattbeats@users.noreply.github.com>` only, zero `Co-authored-by` trailers.
-- The avatar icon (`PHATT-TECH/Projects/homestead-app/brand/hearth-agent-homestead-icon.png`) is owned by the owner. Don't re-render without their sign-off.
+- The owner has final say on personality changes; per the AGENTS.md commit identity policy, every commit on a `phattbeats/*` repo is `phattbeats <21150921+phattbeats@users.noreply.github.com>` only, zero `Co-authored-by` trailers.
+- The avatar icon (`brand/hearth-agent-homestead-icon.png`, kept in the owner's brand archive) belongs to the owner. Don't re-render without their sign-off.
 
 ## What lives in this directory that's NOT canon
 

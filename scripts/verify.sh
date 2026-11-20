@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # standing policy enforcement — one-shot verify command.
 #
-# Per the owner's 2026-08-23 directive (Definition of Done), every Homestead
+# Per Jordan's 2026-08-23 directive (Definition of Done), every Homestead
 # change must come with artifact-grade evidence (screenshot, curl transcript,
 # commit SHA + passing smoke). This script makes "attach real verification"
 # cost an agent ONE command, not an afternoon.

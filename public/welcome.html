@@ -103,7 +103,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 //   1. GET /api/me — confirm the user is authenticated (header-trust
 //      or session). If not, the SPA is in the wrong place; bounce
 //      them to GET /api/login (server-side 302 to /?next=, see
-//      the login route) and let SWAG/authentik re-route from there.
+//      the login route) and let the proxy/authentik re-route from there.
 //   2. Parse ?wall=<slug> from the URL — set by /api/invites/:code/redeem
 //      when the user came in via the redemption page. Parse ?revisit=1
 //      — the explicit-reopen override for returning users.

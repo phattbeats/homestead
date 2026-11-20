@@ -22,6 +22,7 @@ const verifyOut = process.env.VERIFY_OUT
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = String(port);
 process.env.ADMIN_PASSWORD = 'smoke-lists-ui-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = jordanPassword;
 process.env.SESSION_SECRET = 'smoke-lists-ui-secret-padding-to-meet-min-32-chars';
 process.env.NODE_ENV = 'production';

@@ -14,6 +14,7 @@ const Database = require('better-sqlite3');
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-forum-'));
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = '3197';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.ADMIN_PASSWORD = 'forum-test-pw';
 process.env.JORDAN_PASSWORD = 'forum-test-pw';
 process.env.SESSION_SECRET = 'forum-test-secret-padding-to-meet-min-32-chars';

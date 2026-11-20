@@ -5,12 +5,12 @@
 //   * Authentik is the directory of record (header-trust wiring plus
 //     the household/family/media-club/admins groups).
 //   * Homestead never creates or deletes user rows on its own. The
-//     `X-authentik-username` header (carried by SWAG in front of
-//     homestead.example.com) is the canonical CREATE path: a request with that
+//     `X-authentik-username` header (set by the reverse proxy in front
+//     of Homestead) is the canonical CREATE path: a request with that
 //     header but no matching local row triggers `provisionOrClaim`, which
 //     seeds a new profile row keyed on `username` (case-insensitive) and
 //     attaches the provider identity.
-//   * Seeded profiles (admin, jordan, riley — added on a fresh database)
+//   * Seeded profiles (admin plus any SEED_MEMBERS, added on a fresh database)
 //     are CLAIMED by the first authenticated request that matches the
 //     case-insensitive username, NOT duplicated. All chore / activity /
 //     list history stays on the seeded row.
@@ -19,8 +19,8 @@
 //     reconciles `user_groups` membership on every authenticated request
 //     from the `X-authentik-groups` header. No group CRUD endpoints.
 //   * Built-in `/api/login` (LAN fallback) remains; it just
-//     consults `users.pass_hash` instead of the v0.0.1 "jordan/riley"
-//     hardcoded pair.
+//     consults `users.pass_hash` instead of the v0.0.1 hardcoded
+//     two-user pair.
 
 const express = require('express');
 const session = require('express-session');
@@ -283,7 +283,7 @@ app.use(express.json({
     }
   },
 }));
-// Arcade delete/export hooks (PHA-4102): HMAC-signed by arcade.example.com,
+// Arcade delete/export hooks (PHA-4102): HMAC-signed by the arcade service,
 // no session. Mounted before the session/auth layers on purpose.
 app.use('/hooks', require('./lib/arcade-hooks').router({ db }));
 // fail-closed session secret. Throws at boot if SESSION_SECRET
@@ -303,8 +303,8 @@ app.use(session({
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
-    // production must use Secure cookies. homestead.example.com is
-    // HTTPS via SWAG/Cloudflare and app.set('trust proxy', 1) is set
+    // production must use Secure cookies. Production is served over
+    // HTTPS behind a reverse proxy and app.set('trust proxy', 1) is set
     // above so Express can honour X-Forwarded-Proto. `secure: true`
     // blocks the cookie from being sent on a stray http:// hop. Tests
     // and local `npm start` over http://127.0.0.1 opt out via
@@ -342,7 +342,7 @@ function recordSessionStart(req, user, device) {
 //      is verified against agent_tokens and, on success, synthesizes a
 //      req.session.user for the token's owner (not persisted to the
 //      session store — checked fresh on every request).
-//   2. Header-trust — when SWAG forwards X-authentik-username
+//   2. Header-trust — when the reverse proxy forwards X-authentik-username
 //      AND X-authentik-groups, provisionOrClaim establishes / refreshes
 //      the session row and treats the request as authenticated.
 //   3. Session-cookie — established by /api/login (LAN fallback) or by
@@ -712,7 +712,7 @@ app.use('/api', healthRouter({
 
 // ---- auth ----
 // LAN fallback login (keeps built-in login working behind
-// SWAG for the local network). Header-trust users never hit this path.
+// the reverse proxy for the local network). Header-trust users never hit this path.
 //
 // GET /api/login is the bounce target used by /invite/:code
 // (and /welcome.html) when a signed-out visitor lands on a wall-link
@@ -776,7 +776,7 @@ app.post('/api/logout', (req, res) => {
 });
 app.get('/api/logout', (req, res) => res.status(405).json({ error: 'method_not_allowed', allow: 'POST' }));
 app.get('/api/me', (req, res) => {
-  // Header-trust probe: when SWAG forwards X-authentik-username,
+  // Header-trust probe: when the reverse proxy forwards X-authentik-username,
   // run provisionOrClaim inline so a header-trust user without a session
   // cookie yet still sees themselves. Unauthenticated requests return
   // { user: null } (200) instead of 401 so the SPA can use /api/me as a
@@ -1188,13 +1188,13 @@ app.post('/api/me/modules/:key/disable', auth, (req, res) => {
 // `requireAuthOrHeader` is a small wrapper around the header-trust
 // path: every redemption must resolve a user before we touch the
 // invite row, but the redemption page itself is served unauthenticated
-// (the SWAG / authentik layer bounces the browser through SSO on the
+// (the proxy / authentik layer bounces the browser through SSO on the
 // way in, and the redeemed call carries the X-authentik-username
 // header). Same pattern as the existing /api/me handler above.
 function _resolveCaller(req, res) {
   const me = userModel.getMe(db, req.session.user && req.session.user.username);
   if (me) return me;
-  // Header-trust fallback (SWAG forwards X-authentik-username when
+  // Header-trust fallback (the proxy forwards X-authentik-username when
   // the session cookie hasn't been set yet — first-login-from-invite).
   const claim = headerTrust.identity(req);
   if (!claim) return null;
@@ -1319,7 +1319,7 @@ app.get('/api/invites/:code/redemptions', auth, requireAdmin, (req, res) => {
 // Break-glass: POST /api/public/invites/reset consumes a one-shot
 // recovery token (minted via the reset CLI in scripts/ — see
 // scripts/reset-owner-password.js). This is the documented
-// "Jordan's owner account has a working local credential independent
+// "the owner account has a working local credential independent
 // of Authentik" path: if the env-seeded password is forgotten, the
 // admin mints a 1-hour token via host-side CLI, uses it once, and the
 // new password takes effect. The token is stored as a sha256 hash
@@ -3592,8 +3592,8 @@ let plexSyncLastRunAt = null;
 
 async function runPlexSync() {
   if (plexSyncRunning) return { ok: false, reason: 'already_running' };
-  if (!process.env.PLEX_TOKEN) {
-    const r = { ok: false, reason: 'PLEX_TOKEN not set', errors: [] };
+  if (!process.env.PLEX_TOKEN || !process.env.PLEX_URL) {
+    const r = { ok: false, reason: !process.env.PLEX_URL ? 'PLEX_URL not set' : 'PLEX_TOKEN not set', errors: [] };
     plexSyncLastResult = r;
     plexSyncLastRunAt = new Date().toISOString();
     return r;
@@ -3602,7 +3602,7 @@ async function runPlexSync() {
   try {
     const result = await plexSync.syncPlex({
       db,
-      baseUrl: process.env.PLEX_URL || 'https://plex.example.com',
+      baseUrl: process.env.PLEX_URL,
       token: process.env.PLEX_TOKEN,
     });
     plexSyncLastResult = result;
@@ -3656,8 +3656,8 @@ let kavitaSyncLastRunAt = null;
 
 async function runKavitaSync() {
   if (kavitaSyncRunning) return { ok: false, reason: 'already_running' };
-  if (!process.env.KAVITA_API_KEY) {
-    const r = { ok: false, reason: 'KAVITA_API_KEY not set', errors: [] };
+  if (!process.env.KAVITA_API_KEY || !process.env.KAVITA_URL) {
+    const r = { ok: false, reason: !process.env.KAVITA_URL ? 'KAVITA_URL not set' : 'KAVITA_API_KEY not set', errors: [] };
     kavitaSyncLastResult = r;
     kavitaSyncLastRunAt = new Date().toISOString();
     return r;
@@ -3666,7 +3666,7 @@ async function runKavitaSync() {
   try {
     const result = await kavitaSync.syncKavita({
       db,
-      baseUrl: process.env.KAVITA_URL || 'https://kavita.example.com',
+      baseUrl: process.env.KAVITA_URL,
       apiKey: process.env.KAVITA_API_KEY,
     });
     kavitaSyncLastResult = result;
@@ -3849,7 +3849,7 @@ app.get('/api/calendar-sources/kinds', auth, (req, res) => {
         kind: 'caldav',
         baseUrlPlaceholder: 'https://nextcloud.example.com/remote.php/dav',
         accountIdLabel: 'Nextcloud username',
-        accountIdPlaceholder: 'jordan',
+        accountIdPlaceholder: 'your-username',
         calendarIdLabel: 'Calendar ID / href',
         calendarIdPlaceholder: 'personal',
         credentialFields: [
@@ -4487,9 +4487,9 @@ app.get('/lib/scope-display.js', (req, res) => {
 });
 
 // invite redemption handshake. Visiting
-// https://homestead.example.com/invite/{code} serves the redemption page
+// <PUBLIC_URL>/invite/{code} serves the redemption page
 // (public/invite.html). The page itself does the POST to /api/invites/:code/redeem
-// once the SWAG/authentik layer has authenticated the user. Codes
+// once the proxy/authentik layer has authenticated the user. Codes
 // contain only hex chars (32 chars from crypto.randomUUID without
 // dashes), so the regex anchor is safe — no path-confusion risk.
 //
@@ -4498,7 +4498,7 @@ app.get('/lib/scope-display.js', (req, res) => {
 // the static middleware would otherwise 404.
 app.get(/^\/invite\/([A-Fa-f0-9]{16,64})$/, (req, res) => {
   // dotfiles option forces send() to traverse any path that
-  // contains a `.`-prefixed segment (e.g. /root/.openclaw/...) instead
+  // contains a `.`-prefixed segment (e.g. ~/.cache/...) instead
   // of returning 404. Production deployments use /app (no dotfile
   // segments) so this is a no-op there; sandbox/dev runs with the
   // repo checked out into a dotfile-bearing path now serve the invite
@@ -4538,7 +4538,7 @@ app.get('/entity/:id', (req, res) => {
 // Removed: app.get(/^(?!\/api).*/, ...) — see git history.
 // dotfiles:'allow' on the static handler mirrors the same
 // fix on the /invite/:code sendFile below — sandbox/dev paths under
-// /root/.openclaw/... would otherwise 404 on every request because
+// ~/.cache/... would otherwise 404 on every request because
 // `send`'s default dotfiles policy rejects any segment starting with
 // `.`. Production uses /app (no dotfile segments) so this is a no-op
 // there.
@@ -4546,8 +4546,8 @@ app.use(express.static(path.join(__dirname, 'public'), { fallthrough: false, dot
 
 const PORT = process.env.PORT || 3080;
 // ---- v0.0.6 health checker boot ----
-// One independent setInterval per service. At ~20 services (Jordan's
-// "the launcher fronts ~20 services"), this is exactly the scale
+// One independent setInterval per service. At ~20 services (a typical
+// launcher fronts about that many), this is exactly the scale
 // where setInterval is fine — the work order calls this out
 // explicitly. The checker is unref'd so it never keeps the event
 // loop alive on its own (matters for tests that import this module
@@ -4560,7 +4560,7 @@ function startHealthChecker() {
     onDownTransition: async ({ service, state }) => {
       // step 5: notify admins when a tile flips to DOWN.
       // Admins only — a downstream service being sick is an operator
-      // problem, not something Riley needs a 3am push about. force=true
+      // problem, not something every household member needs a 3am push about. force=true
       // bypasses quiet hours: an outage is worth waking up for.
       console.log(`[health] ${service.name} (id=${service.id}) DOWN since ${state.down_since}`);
       const admins = db.prepare('SELECT id FROM users WHERE is_admin = 1').all();
@@ -4733,7 +4733,7 @@ if (require.main === module) {
   const PLEX_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;     // 6h
   let plexSyncLastTickAt = 0;
   async function runPlexSyncTick() {
-    if (!process.env.PLEX_TOKEN) return;       // optional dependency
+    if (!process.env.PLEX_TOKEN || !process.env.PLEX_URL) return; // optional dependency
     if (plexSyncRunning) return;                // manual trigger in flight
     const now = Date.now();
     if (plexSyncLastTickAt && (now - plexSyncLastTickAt) < PLEX_SYNC_INTERVAL_MS) return;
@@ -4756,7 +4756,7 @@ if (require.main === module) {
   const KAVITA_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;     // 6h
   let kavitaSyncLastTickAt = 0;
   async function runKavitaSyncTick() {
-    if (!process.env.KAVITA_API_KEY) return;  // optional dependency
+    if (!process.env.KAVITA_API_KEY || !process.env.KAVITA_URL) return; // optional dependency
     if (kavitaSyncRunning) return;            // manual trigger in flight
     const now = Date.now();
     if (kavitaSyncLastTickAt && (now - kavitaSyncLastTickAt) < KAVITA_SYNC_INTERVAL_MS) return;

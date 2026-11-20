@@ -132,7 +132,7 @@ full policy and pre-push audit command.
 
 ## Continuous deployment
 
-The owner's directive (2026-09-02): every merge to `main` should reach prod as
+Owner directive (2026-09-02): every merge to `main` should reach prod as
 a new `x.x.x` version, tested live. There is currently no staging
 environment — that tradeoff is accepted, not an oversight.
 
@@ -141,7 +141,7 @@ in CI (`auto-tag.yml`, since removed). That workflow fired on every push to
 `main` and needed a verify+retry `workflow_dispatch` dance to work around
 GitHub's anti-recursion rule (a tag pushed with the default `GITHUB_TOKEN`
 doesn't trigger other workflows' `push: tags:` filters) — two extra Actions
-runs, with polling loops, on every merge. the owner flagged that as
+runs, with polling loops, on every merge. The owner flagged that as
 overengineered for a repo with no paid Actions budget to spend. **Tagging
 is now a manual step an agent takes as part of merging to `main`**, not a
 CI job.
@@ -169,27 +169,28 @@ release.
   intentionally; the git tag is the source of truth for what's deployed.
   Bump it by hand in a PR when it matters for a release note.
 
-**Deploy mechanism.** A `watchtower-homestead` container runs on the Unraid
-host, scoped by container name to `homestead` only
-(no label, no blast radius to other containers on the box). It polls GHCR
-every 300s and recreates the `homestead` container when the `:latest`
-digest changes, keeping the existing bind mount (`/mnt/user/appdata/homestead`
-→ `/data`) and port mapping (`3081:3080`) via `--cleanup` recreation. No
-GitHub Actions SSH secret is required — this was the reason Watchtower was
-chosen over an SSH-based `deploy.yml`, since no deploy credentials exist in
-the repo today.
+**Deploy mechanism.** Deploying is the operator's step, outside this repo:
+no deploy credentials or hostnames live here. One low-touch option is a
+`watchtower-homestead` container on the Docker host, scoped by container
+name to `homestead` only (no label, no blast radius to other containers on
+the box). It polls GHCR every 300s and recreates the `homestead` container
+when the `:latest` digest changes, keeping the existing `/data` bind mount
+and port mapping via `--cleanup` recreation. No GitHub Actions SSH secret
+is required, which is why Watchtower was preferred over an SSH-based
+`deploy.yml`.
 
-**End-to-end timing.** merge → tag push (~10s) → image build+publish
-(~2-4 min) → Watchtower picks up new digest (next poll, ≤5 min) → container
-recreated. Budget ~5-9 minutes worst case from merge to live.
+**End-to-end timing (Watchtower).** merge → tag push (~10s) → image
+build+publish (~2-4 min) → Watchtower picks up new digest (next poll,
+≤5 min) → container recreated. Budget ~5-9 minutes worst case from merge to live.
 
-**Smoke recipe** (run after any merge-triggered deploy, from outside):
+**Smoke recipe** (run after any deploy, from outside; set `HOMESTEAD_URL`
+to the deployment's base URL):
 
 ```bash
-curl -sf http://192.168.1.100:3081/api/health
-curl -sfo /dev/null -w '%{http_code}\n' http://192.168.1.100:3081/favicon.svg
-curl -sfo /dev/null -w '%{http_code}\n' http://192.168.1.100:3081/sw.js
-curl -s http://192.168.1.100:3081/api/version   # confirm COMMIT_SHA matches origin/main HEAD
+curl -sf "$HOMESTEAD_URL/api/health"
+curl -sfo /dev/null -w '%{http_code}\n' "$HOMESTEAD_URL/favicon.svg"
+curl -sfo /dev/null -w '%{http_code}\n' "$HOMESTEAD_URL/sw.js"
+curl -s "$HOMESTEAD_URL/api/version"   # confirm COMMIT_SHA matches origin/main HEAD
 ```
 
 ## Related

@@ -32,6 +32,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-smoke-snapshot-'
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = '3097';
 process.env.ADMIN_PASSWORD = 'smoke-snap-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'smoke-snap-jordan-pw';
 process.env.SESSION_SECRET = 'smoke-snap-secret-padding-to-meet-min-32-chars-' + crypto.randomBytes(4).toString('hex');
 process.env.NODE_ENV = 'production';

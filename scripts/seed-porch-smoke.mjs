@@ -146,6 +146,7 @@ export async function runSmoke() {
   // listener on the same host (confirmed during this smoke's own
   // development: a fixed port produced a live server that answered
   // /api/health from a DIFFERENT process and 404'd on every other route).
+  process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
   process.env.ADMIN_PASSWORD = 'porch-smoke-admin-pw';
   // made loadSessionSecret fail-closed on a short /
   // placeholder secret. The 17-char 'porch-smoke-secret' triggered

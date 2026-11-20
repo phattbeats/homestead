@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // standing policy enforcement smoke — Definition of Done guard.
 //
-// Per the owner's 2026-08-23 directive, every UI-touching issue must ship with
+// Per Jordan's 2026-08-23 directive, every UI-touching issue must ship with
 // a 390px-class mobile-viewport screenshot of the actual rendered result
 // captured from a REAL running instance. This smoke test is the
 // mechanical witness: it boots server.js on an ephemeral port, logs in as
@@ -30,6 +30,7 @@ const verifyOut = process.env.VERIFY_OUT
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = String(port);
 process.env.ADMIN_PASSWORD = adminPassword;
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'smoke-postlogin-jordan-pw';
 process.env.SESSION_SECRET = 'smoke-postlogin-secret-padding-to-meet-min-32-chars';
 process.env.NODE_ENV = 'production';

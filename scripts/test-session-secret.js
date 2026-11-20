@@ -36,7 +36,7 @@ function refusal(value) {
 function assertActionable(msg, label) {
   assert.ok(msg, `${label}: expected a refusal`);
   assert.ok(msg.includes('openssl rand -hex 32'), `${label}: says how to generate one`);
-  assert.ok(msg.includes('Unraid container template'), `${label}: says where to set it (Unraid)`);
+  assert.ok(msg.includes('container environment'), `${label}: says where to set it (container env)`);
   assert.ok(msg.includes('docker-compose.yml'), `${label}: says where to set it (compose)`);
   assert.ok(msg.includes('restart'), `${label}: says to restart`);
 }

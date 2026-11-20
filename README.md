@@ -90,12 +90,14 @@ Changing it later does nothing; rotate passwords in-app. (Deleting
 |---------------------|----------------|----------------------------------------------------------------------|
 | `SESSION_SECRET`    | yes            | Random string (32+ chars) used to sign session cookies. The server refuses to boot without a real value. |
 | `ADMIN_PASSWORD`    | first run only | Seed password for the `admin` user on first DB creation. On first run the server refuses to boot if it is unset, shorter than 8 characters, or a placeholder such as `changeme`. |
+| `SEED_MEMBERS`      | no             | Comma-separated usernames to seed as household members on first DB creation (demo installs, local dev). Each uses `<USERNAME>_PASSWORD` or `ADMIN_PASSWORD`. Unset: only `admin` is created. |
+| `PUBLIC_URL`        | no             | Homestead's public base URL (`https://homestead.example.com`). Used for absolute invite links and as the default PhattId audience. |
 | `DATA_DIR`          | no             | Where the SQLite file lives. Defaults to `/data`.                    |
 | `PORT`              | no             | In-container listen port. Defaults to `3080`.                        |
 | `CALENDAR_CRED_KEY` | for calendar sources | 32-byte hex key used to encrypt calendar credentials at rest (`openssl rand -hex 32`). |
 | `HMAC_CRED_KEY`     | no             | 32-byte hex key for agent HMAC secrets at rest. Falls back to `CALENDAR_CRED_KEY`. |
-| `PLEX_URL`, `PLEX_TOKEN` | no        | Enables the optional Plex library sync.                              |
-| `KAVITA_URL`, `KAVITA_API_KEY` | no  | Enables the optional Kavita library sync.                            |
+| `PLEX_URL`, `PLEX_TOKEN` | no        | Enables the optional Plex library sync. Both are needed; there is no default server. |
+| `KAVITA_URL`, `KAVITA_API_KEY` | no  | Enables the optional Kavita library sync. Both are needed; there is no default server. |
 | `PHATTID_HUB_URL` / `PHATTID_HUB_KEY` | no | Enables `Authorization: PhattId` assertions (see [PHATT ID assertions](#phatt-id-assertions)). |
 | `PHATTID_AUD`, `PHATTID_SCOPES` | no | Expected assertion audience and scope list for PhattId requests. |
 | `PHATTID_GROUP`, `PHATTID_PROVISION` | no | The PHATT ID group a PhattId request needs (default `household`); `0` turns off stand-in users for unlinked members. |
@@ -295,7 +297,7 @@ and `iat`, and then treats the request as that member.
   from `<hub>/auth/phatt-id/key`, cached for an hour, refetched at most once
   a minute after a verify failure) or `PHATTID_HUB_KEY` (pinned Ed25519 JWK
   `x`, never fetched). While off, any `PhattId` header gets a 401.
-- `PHATTID_AUD` — expected audience, default `homestead.example.com` (Homestead's own host; `lodge.example.com` is the Lodge).
+- `PHATTID_AUD` — expected audience: Homestead's own public host (e.g. `homestead.example.com`, not the Lodge's host). Defaults to the host of `PUBLIC_URL`; with neither set, PhattId assertions stay off.
 - `PHATTID_SCOPES` — space/comma separated, default
   `read:me read:lists write:lists read:tasks write:tasks read:events`.
   It can only narrow the route table below.

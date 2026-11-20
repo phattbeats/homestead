@@ -30,6 +30,7 @@ fs.mkdirSync(VERIFY_OUT, { recursive: true });
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-2644-smoke-'));
 process.env.DATA_DIR = TMP;
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.PORT = process.env.PORT || '3080';
 // Force a no-key path so the smoke is hermetic and doesn't need
 // an OpenAI key to demonstrate the comprehension package.
