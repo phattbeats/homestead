@@ -27,6 +27,7 @@ fs.mkdirSync(verifyOut, { recursive: true });
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = String(port);
 process.env.ADMIN_PASSWORD = 'gate-two-browser-dod-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'gate-two-browser-dod-jordan-pw';
 process.env.SESSION_SECRET = 'gate-two-browser-dod-secret';
 process.env.NODE_ENV = 'production';

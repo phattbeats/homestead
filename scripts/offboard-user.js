@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/offboard-user.js — Homestead leg of the PHATT ID offboarding runbook
+// scripts/offboard-user.js — Homestead leg of removing a member
 // (docs/OFFBOARDING.md). Host-side CLI against life.db.
 //
 //   DATA_DIR=... node scripts/offboard-user.js --username NAME            # dry run (default)

@@ -531,7 +531,7 @@ function komgaRoutes() {
       id: 'tester4',
       identity: { name: 'Test', icon: '⚙️', category: 'other' },
       connection: {
-        baseUrl: 'https://192.168.1.5/api',
+        baseUrl: 'https://10.1.2.3/api',
         auth: { type: 'header', name: 'X-API-Key', secretRef: 'kk' },
         allowedMethods: ['GET'],
         allowedPaths: ['^/'],

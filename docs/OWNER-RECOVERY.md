@@ -20,8 +20,7 @@ collide.
 
 Homestead has exactly one household owner per install: the row with
 `is_admin = 1`. On a fresh install that is the user named `admin`,
-seeded with `ADMIN_PASSWORD` (or `JORDAN_PASSWORD` if Jordan's
-account is your working admin). The reconciliation that sets
+seeded with `ADMIN_PASSWORD`. The reconciliation that sets
 `is_admin = 1` runs on every boot:
 
 ```

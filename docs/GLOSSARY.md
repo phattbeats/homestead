@@ -29,7 +29,7 @@ user-visible copy.
   belongs to the household; the build belongs to the company.
 
 - **The app, the install, the instance** — informal synonyms for a
-  Homestead deployment. "What's running on the Unraid box" is the
+  Homestead deployment. "What's running on the server" is the
   instance. A fresh install means a fresh database; an upgrade means
   the same database with new code on top.
 

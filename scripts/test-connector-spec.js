@@ -321,7 +321,7 @@ console.log('\nTest 20: ::1 baseUrl is rejected');
 console.log('\nTest 21: RFC1918 (10.x) baseUrl rejected without consent');
 {
   const s = baseKomgaSpec();
-  s.connection.baseUrl = 'http://192.168.1.5:8080';
+  s.connection.baseUrl = 'http://10.1.2.3:8080';
   assertThrows(() => spec.validate(s), /local-network consent/, '10/8 rejected without consent');
 }
 
@@ -363,10 +363,10 @@ console.log('\nTest 26: AWS metadata IP literal is always rejected');
 console.log('\nTest 27: RFC1918 with consent passes (loopback still rejected)');
 {
   const s = baseKomgaSpec();
-  s.connection.baseUrl = 'http://192.168.1.5:8080';
+  s.connection.baseUrl = 'http://10.1.2.3:8080';
   assertDoesNotThrow(
     () => spec.validate(s, freshConnectivityOpt({ localNetworkConsent: true })),
-    '192.168.1.5 passes with local-network consent'
+    '10.1.2.3 passes with local-network consent'
   );
 }
 
@@ -616,7 +616,7 @@ console.log('\nTest 52: JSONPath evaluator — no eval');
 console.log('\nTest 53: resolveAndCheck rejects literal private IP without consent');
 (async () => {
   try {
-    await spec.resolveAndCheck(new URL('https://192.168.1.5/api'), {});
+    await spec.resolveAndCheck(new URL('https://10.1.2.3/api'), {});
     ng('literal RFC1918 IP rejected without consent', 'did not throw');
   } catch (err) {
     if (/private|loopback/i.test(err.message)) ok('literal RFC1918 IP rejected without consent');

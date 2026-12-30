@@ -76,7 +76,7 @@ function req(port, method, p, { body, cookie } = {}) {
 (async () => {
   console.log('\n1. first-boot seed password guard');
   {
-    const BASE = { JORDAN_PASSWORD: null, RILEY_PASSWORD: null };
+    const BASE = { SEED_MEMBERS: 'jordan,riley', JORDAN_PASSWORD: null, RILEY_PASSWORD: null };
     let m = seedThrows({ ...BASE, ADMIN_PASSWORD: null });
     assert(m && /ADMIN_PASSWORD is not set/.test(m), 'unset ADMIN_PASSWORD refuses to seed', m);
     m = seedThrows({ ...BASE, ADMIN_PASSWORD: 'changeme' });

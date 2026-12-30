@@ -2947,7 +2947,7 @@ async function openAgentPermissionsSheet(id, title){
     const events = audit.events.slice(0, 10).map(e =>
       `<div class="tok-meta">${esc(new Date(e.at * 1000).toLocaleString())} · ${esc(e.action)}${e.detail && e.detail.permission ? ' · ' + esc(e.detail.permission) : ''}${e.detail && e.detail.tool ? ' · ' + esc(e.detail.tool) : ''}${e.detail && e.detail.changed && e.detail.changed.to ? ' → ' + esc(e.detail.changed.to) : ''}</div>`).join('');
     openSheet(`<h2>${esc(title)}</h2>
-      <p style="font-size:13px;color:var(--muted);margin:-4px 0 14px">What this agent may do across PHATT. Changes apply immediately.</p>
+      <p style="font-size:13px;color:var(--muted);margin:-4px 0 14px">What this agent may do across PHATT apps. Changes apply immediately.</p>
       <div class="tok-list">${rows}</div>
       <h3 style="margin:16px 0 6px;font-size:14px">Recent activity</h3>${events || '<div class="tok-meta">Nothing yet.</div>'}
       <button class="link" style="margin-top:14px;width:100%;text-align:center" id="perm-back">Back</button>`);
@@ -3639,7 +3639,7 @@ async function maybeShowInstallCoach(){
   document.addEventListener('click', _firstActionListener, true);
   document.addEventListener('keydown', _firstActionListener, true);
 
-  // Arm #3: 75s dwell (the jordan-directive midpoint of the
+  // Arm #3: 75s dwell (the owner-directive midpoint of the
   // 60-90s band). Cancellable via the cleanupArms() path above.
   _installCoachDwellTimer = setTimeout(()=>{
     fireCoachIfEligible('dwell');

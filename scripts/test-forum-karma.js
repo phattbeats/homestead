@@ -15,6 +15,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-forum-karma-'));
 const PORT = 3197;
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = String(PORT);
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.ADMIN_PASSWORD = 'forum-karma-test-pw';
 process.env.JORDAN_PASSWORD = 'forum-karma-test-pw';
 process.env.NODE_ENV = 'production';

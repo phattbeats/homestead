@@ -127,7 +127,7 @@ only when the smoke test exists in CI (SHA), `verify.sh` runs green
 
 ### History
 
-- **2026-08-23** — Jordan issued the standing rule after the design review
+- **2026-08-23** — the owner issued the standing rule after the design review
   findings.
 - **2026-08-23 (this commit)** — Initial implementation: CI smoke workflow
   (`.github/workflows/test.yml`), `scripts/verify.sh`, `scripts/smoke-postlogin-screenshot.js`,

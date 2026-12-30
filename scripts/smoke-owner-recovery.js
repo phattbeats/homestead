@@ -45,6 +45,7 @@ fs.mkdirSync(verifyOut, { recursive: true });
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = String(port);
 process.env.ADMIN_PASSWORD = 'smoke-owner-recovery-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'smoke-owner-recovery-jordan-pw';
 process.env.SESSION_SECRET = 'smoke-owner-recovery-secret-padding-to-meet-min-32-chars';
 process.env.NODE_ENV = 'production';

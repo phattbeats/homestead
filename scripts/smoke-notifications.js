@@ -17,6 +17,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-smoke-notif-'));
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = '3096';
 process.env.ADMIN_PASSWORD = 'smoke-notif-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'smoke-notif-jordan-pw';
 process.env.RILEY_PASSWORD = 'smoke-notif-riley-pw';
 process.env.SESSION_SECRET = 'smoke-notif-secret-padding-to-meet-min-32-chars';

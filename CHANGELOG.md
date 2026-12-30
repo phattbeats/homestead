@@ -34,7 +34,7 @@ Homestead signed in as whoever `X-authentik-username` named, from any client tha
 
 ### Security: no default admin password, no Plex token in entity data
 
-- **First boot needs a real `ADMIN_PASSWORD`.** The seeded `admin` (and `jordan` / `riley` when their own variables are unset) used to fall back to `changeme`. Creating a new database now refuses to start if `ADMIN_PASSWORD` is unset, shorter than 8 characters, or a placeholder such as `changeme`. `JORDAN_PASSWORD` / `RILEY_PASSWORD`, when set, get the same check. Existing databases are unaffected: the seed runs only when the users table is empty. `docker-compose.yml` and the Unraid template no longer ship `changeme`.
+- **First boot needs a real `ADMIN_PASSWORD`.** The seeded `admin` (and any other seeded members whose own password variables were unset) used to fall back to `changeme`. Creating a new database now refuses to start if `ADMIN_PASSWORD` is unset, shorter than 8 characters, or a placeholder such as `changeme`. Per-member `<USERNAME>_PASSWORD` variables, when set, get the same check. Existing databases are unaffected: the seed runs only when the users table is empty. `docker-compose.yml` and the Unraid template no longer ship `changeme`.
 - **Plex sync no longer stores the server's `X-Plex-Token`.** Plex `work` entities carried `thumb_url` / `art_url` with the token in the query string, and `/api/entities/*` returns `meta` to every signed-in user (the search index held it too). The sync now stores only the image paths (`thumb`, `art`), and the entity-graph boot migration removes the token from rows already stored. Rotate the Plex token if the instance had members who should not have it.
 
 ### Fixes
@@ -46,6 +46,21 @@ Homestead signed in as whoever `X-authentik-username` named, from any client tha
 - Microsoft 365 calendar sources keep refreshed tokens. The refreshed token was used for one sync and then discarded.
 - `/api/events/merged` returns each provider event's source `display_name`, so calendar pip labels show "Work" instead of the provider kind.
 - The provider buttons on Add calendar source no longer clip at 390px; they wrap two per row.
+
+### Fresh installs no longer seed personal accounts
+
+A new database used to get three users: `admin` plus two accounts named after real people. It now gets only `admin`. To seed a demo household, set `SEED_MEMBERS=jordan,riley` (each member uses `<USERNAME>_PASSWORD`, else `ADMIN_PASSWORD`). Existing databases are unchanged: seeding runs only on an empty `users` table.
+
+Hard-coded hosts are gone from the code too, so a self-hosted copy never calls someone else's servers by default:
+
+- `PLEX_URL` and `KAVITA_URL` have no default. Without them the sync reports "PLEX_URL not set" / "KAVITA_URL not set" and does nothing.
+- `PHATTID_AUD` has no default host. It falls back to the host of the new `PUBLIC_URL`; with neither set, PhattId assertions stay off and the server logs a warning.
+- Invite links use `PUBLIC_URL` (relative `/invite/<code>` when it is unset).
+- The Hearth LiteLLM / Anthropic-proxy fallbacks are `localhost` instead of a LAN address.
+- `docker-compose.yml` and `unraid-template.xml` use a generic `proxynet` network name.
+- The Gazette external-edition mount in `docker-compose.yml` comes from `GAZETTE_EXTERNAL_HOST_DIR` (default `./gazette-external`) instead of a path on one particular server.
+
+**Upgrading an existing install:** set `PUBLIC_URL`, and `PLEX_URL` / `KAVITA_URL` / `PHATTID_AUD` / `GAZETTE_EXTERNAL_HOST_DIR` if you relied on the old defaults.
 
 ### Security: app tokens reach only the routes their scopes name
 
@@ -60,7 +75,7 @@ Release images are built with `APP_VERSION` set from the git tag, and `/api/vers
 
 ### PHATT ID assertions
 
-Homestead accepts `Authorization: PhattId <assertion>`: a short-lived, Ed25519-signed PHATT ID assertion forwarded by a trusted PHATT server (The Lodge) on behalf of the signed-in member. Off unless `PHATTID_HUB_URL` or `PHATTID_HUB_KEY` is set; `PHATTID_AUD` (default `homestead.example.com`, Homestead's own host) and `PHATTID_SCOPES` (default `read:me read:lists write:lists read:tasks write:tasks read:events`) tune it. The member is matched only through the `identity_links` row they made with Link PHATT ID (provider `authentik`), never by username. v0.6.4 also matched by equal username; v0.6.5 drops that, because PHATT ID usernames are member-chosen. Since v0.6.6 household membership comes from PHATT ID: a request needs `household` in the hub-signed `groups` (else 403 `not_household`), Homestead's own household membership follows that claim, and a household member with no Homestead user gets a password-less stand-in keyed on their PHATT ID uuid, which Link PHATT ID later hands over to their own account. PhattId requests reach only a fixed route table (snapshot, lists, tasks, events reads) and never get a session cookie. Everything else answers 403. See README, "PHATT ID assertions".
+Homestead accepts `Authorization: PhattId <assertion>`: a short-lived, Ed25519-signed PHATT ID assertion forwarded by a trusted PHATT server (The Lodge) on behalf of the signed-in member. Off unless `PHATTID_HUB_URL` or `PHATTID_HUB_KEY` is set; `PHATTID_AUD` (Homestead's own host) and `PHATTID_SCOPES` (default `read:me read:lists write:lists read:tasks write:tasks read:events`) tune it. The member is matched only through the `identity_links` row they made with Link PHATT ID (provider `authentik`), never by username. v0.6.4 also matched by equal username; v0.6.5 drops that, because PHATT ID usernames are member-chosen. Since v0.6.6 household membership comes from PHATT ID: a request needs `household` in the hub-signed `groups` (else 403 `not_household`), Homestead's own household membership follows that claim, and a household member with no Homestead user gets a password-less stand-in keyed on their PHATT ID uuid, which Link PHATT ID later hands over to their own account. PhattId requests reach only a fixed route table (snapshot, lists, tasks, events reads) and never get a session cookie. Everything else answers 403. See README, "PHATT ID assertions".
 
 ### The Forum: board UI with three switchable skins
 

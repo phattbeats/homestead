@@ -36,9 +36,45 @@ function freshDb() {
 
 console.log('user-model tests\n');
 
+// ---- Test 0: a bare fresh install seeds no personal accounts ----
+{
+  console.log('Test 0: fresh install without SEED_MEMBERS seeds only admin');
+  const saved = process.env.SEED_MEMBERS;
+  delete process.env.SEED_MEMBERS;
+  try {
+    const { db, tmpDir } = freshDb();
+    const users = db.prepare('SELECT username FROM users ORDER BY username').all().map(u => u.username);
+    assertEq(users, ['admin'], 'only admin is seeded');
+    db.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  } finally {
+    if (saved !== undefined) process.env.SEED_MEMBERS = saved;
+  }
+
+  assertEq(userModel.parseSeedMembers(' Jordan, riley  admin,bad name!,riley,x '),
+    [{ username: 'jordan', display: 'Jordan' }, { username: 'riley', display: 'Riley' }, { username: 'bad', display: 'Bad' }],
+    'parseSeedMembers lowercases, dedupes, skips admin and invalid names ("name!", "x")');
+
+  const bcrypt = require('bcryptjs');
+  const savedPw = process.env.JORDAN_PASSWORD;
+  process.env.SEED_MEMBERS = 'jordan';
+  process.env.JORDAN_PASSWORD = 'jordan-own-seed-pw';
+  try {
+    const { db, tmpDir } = freshDb();
+    const row = db.prepare("SELECT pass_hash, color FROM users WHERE username = 'jordan'").get();
+    assert(row && bcrypt.compareSync('jordan-own-seed-pw', row.pass_hash), 'member uses <USERNAME>_PASSWORD when set');
+    assertEq(row && row.color, userModel.USER_COLORS[0], 'first member gets the first palette colour');
+    db.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  } finally {
+    if (saved === undefined) delete process.env.SEED_MEMBERS; else process.env.SEED_MEMBERS = saved;
+    if (savedPw === undefined) delete process.env.JORDAN_PASSWORD; else process.env.JORDAN_PASSWORD = savedPw;
+  }
+}
+
 // ---- Test 1: fresh install seeds ----
 {
-  console.log('Test 1: fresh install seeds admin + jordan + riley + groups');
+  console.log('Test 1: fresh install with SEED_MEMBERS=jordan,riley seeds admin + jordan + riley + groups');
   const { db, tmpDir } = freshDb();
   const users = db.prepare('SELECT username, is_admin FROM users ORDER BY username').all();
   assertEq(users.map(u => u.username), ['admin', 'jordan', 'riley'], 'seeds three users');

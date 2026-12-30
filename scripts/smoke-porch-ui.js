@@ -30,6 +30,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-smoke-porch-'));
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = '3096';
 process.env.ADMIN_PASSWORD = 'smoke-porch-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'smoke-porch-jordan-pw';
 process.env.SESSION_SECRET = 'smoke-porch-secret-padding-to-meet-min-32-chars';
 process.env.NODE_ENV = 'production';

@@ -3,7 +3,6 @@ const path = require('path');
 
 (async () => {
   const browser = await chromium.launch({
-    executablePath: '/home/node/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome',
     args: ['--no-sandbox'],
   });
   const ctx = await browser.newContext({
@@ -12,8 +11,8 @@ const path = require('path');
   });
   const page = await ctx.newPage();
   // Bootstrap a tiny local server that serves README.md as HTML
-  const README_PATH = '/root/.openclaw/workspace/projects/homestead/README.md';
-  const GLOSSARY_PATH = '/root/.openclaw/workspace/projects/homestead/docs/GLOSSARY.md';
+  const README_PATH = path.join(__dirname, '..', 'README.md');
+  const GLOSSARY_PATH = path.join(__dirname, '..', 'docs/GLOSSARY.md');
   const fs = require('fs');
   const readme = fs.readFileSync(README_PATH, 'utf8');
   const glossary = fs.readFileSync(GLOSSARY_PATH, 'utf8');
@@ -44,12 +43,12 @@ const path = require('path');
   const box = await link.boundingBox();
   console.log('LINK_BOX', JSON.stringify(box));
   // Full-page screenshot, then a tight screenshot around the Glossary section
-  await page.screenshot({ path: '/root/.openclaw/workspace/projects/homestead/verify-out/glossary-link-rendered-390.png', fullPage: false });
+  await page.screenshot({ path: path.join(__dirname, '..', 'verify-out/glossary-link-rendered-390.png'), fullPage: false });
   // Also navigate to the glossary via the link to prove it lands
   await link.click();
   await page.waitForLoadState('load');
   // When we land on .md the browser will render as text. Screenshot anyway.
-  await page.screenshot({ path: '/root/.openclaw/workspace/projects/homestead/verify-out/glossary-link-target-390.png', fullPage: false });
+  await page.screenshot({ path: path.join(__dirname, '..', 'verify-out/glossary-link-target-390.png'), fullPage: false });
   console.log('OK');
   await browser.close();
   server.close();

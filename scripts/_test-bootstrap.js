@@ -31,6 +31,11 @@
 //     round-trip `POST /api/login` → `GET /api/...` over plain
 //     http://127.0.0.1. Production never sees this var.
 //
+//   - SEED_MEMBERS=jordan,riley: a fresh install seeds only `admin`;
+//     the suite's fixtures sign in as two household members, so tests
+//     opt in to seeding them. Tests that check the bare fresh install
+//     delete it themselves.
+//
 //   - NODE_ENV: defaults to 'test' when unset. Some tests override to
 //     'production' themselves; we don't clobber.
 //
@@ -63,6 +68,10 @@ if (!process.env.ADMIN_PASSWORD) {
 
 if (!process.env.HOMESTEAD_INSECURE_TEST_COOKIES) {
   process.env.HOMESTEAD_INSECURE_TEST_COOKIES = '1';
+}
+
+if (process.env.SEED_MEMBERS === undefined) {
+  process.env.SEED_MEMBERS = 'jordan,riley';
 }
 
 if (!process.env.NODE_ENV) {

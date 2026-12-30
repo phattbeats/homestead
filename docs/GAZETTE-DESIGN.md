@@ -1,7 +1,8 @@
 # The Homestead Gazette — design note
 
 Status: **IMPLEMENTED** (2026-08-30). The four Porch-agents
-dependencies (PRs #78/#84/#85/#86) all landed
+dependencies (sweep scheduler, participation contract, DoD smoke,
+media-context) all landed
 on `main`, which unblocked this. The note below is kept as the design
 record; where the build diverged from it, the "As built" section at the
 end says so and why.
@@ -131,8 +132,8 @@ nav concept.
   `today_tasks`, `today_events`, `overdue_tasks`, `upcoming.*`,
   `lists`, `activity_recent`. What it does **not** yet have: overnight
   wall activity and entity arrivals in Gazette-usable form (that's
-  the media-context / participation-contract plumbing landing via
-  PRs #78/#85, still open) and tile health (not
+  the media-context / participation-contract plumbing, still in
+  open PRs at the time) and tile health (not
   found in this repo at all — flag as a possible scope gap to raise
   separately, not solved here).
 - **Editorial voice**: `docs/VOICE.md` Rule 2 is explicit — "One
@@ -158,15 +159,15 @@ nav concept.
 
 | Dependency | State (as of 2026-08-29) | Blocks |
 |---|---|---|
-| Sweep scheduler | PR #84, CI green, 0 reviews | cadence patterns Gazette's daily-cache job can mirror |
-| Participation contract | PR #85, mergeable, CI green | Porch brief section needs its register/lexicon rules |
-| DoD smoke | PR #86, mergeable, CI green | proves the Porch agent pipeline this brief section reads from |
-| Media-context | PR #78, mergeable state unknown | Arts & Media brief section's media-comprehension input |
+| Sweep scheduler | open PR, CI green, 0 reviews | cadence patterns Gazette's daily-cache job can mirror |
+| Participation contract | open PR, mergeable, CI green | Porch brief section needs its register/lexicon rules |
+| DoD smoke | open PR, mergeable, CI green | proves the Porch agent pipeline this brief section reads from |
+| Media-context | open PR, mergeable state unknown | Arts & Media brief section's media-comprehension input |
 
 None merged yet. Implementation work (registry entry, `user_modules`
 migration, `open_mode: 'sheet'` handling, generation endpoint, prompt)
 should not start until at least the two feeding the brief sections
-(#78, #85) land — building against their pre-merge shape risks a
+(media-context, participation contract) land — building against their pre-merge shape risks a
 second migration.
 
 ## Open questions for whoever picks up implementation
@@ -316,6 +317,7 @@ as cards, not as prose for the model to work on.
 
 ```sh
 # .env next to docker-compose.yml
+GAZETTE_EXTERNAL_HOST_DIR=/path/to/the/artifact/dir
 GAZETTE_EXTERNAL_EDITION_DIR=/gazette/external
 GAZETTE_EXTERNAL_OWNER_ID=<the digest owner's user id>
 ```

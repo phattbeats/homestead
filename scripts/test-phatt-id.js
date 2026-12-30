@@ -72,10 +72,12 @@ console.log('PHATT ID assertion tests\n');
 {
   console.log('\nTest 2: config() and requiredScope()');
   assertEq(phattId.config({}), null, 'off when neither PHATTID_HUB_URL nor PHATTID_HUB_KEY set');
-  const c = phattId.config({ PHATTID_HUB_KEY: 'x' });
-  assertEq(c.aud, 'homestead.example.com', 'PHATTID_AUD defaults to homestead.example.com');
+  assertEq(phattId.config({ PHATTID_HUB_KEY: 'x' }), null, 'off when no audience is configured (no baked-in host)');
+  assertEq(phattId.config({ PHATTID_HUB_KEY: 'x', PUBLIC_URL: 'https://homestead.example.com/' }).aud, 'homestead.example.com', 'aud falls back to the PUBLIC_URL host');
+  assertEq(phattId.config({ PHATTID_HUB_KEY: 'x', PUBLIC_URL: 'https://homestead.example.com', PHATTID_AUD: 'other.example.com' }).aud, 'other.example.com', 'PHATTID_AUD wins over PUBLIC_URL');
+  const c = phattId.config({ PHATTID_HUB_KEY: 'x', PHATTID_AUD: AUD });
   assertEq(c.scopes, ['read:me', 'read:lists', 'write:lists', 'read:tasks', 'write:tasks', 'read:events'], 'default scope list');
-  assertEq(phattId.config({ PHATTID_HUB_KEY: 'x', PHATTID_SCOPES: 'read:lists, read:tasks' }).scopes, ['read:lists', 'read:tasks'], 'PHATTID_SCOPES overrides');
+  assertEq(phattId.config({ PHATTID_HUB_KEY: 'x', PHATTID_AUD: AUD, PHATTID_SCOPES: 'read:lists, read:tasks' }).scopes, ['read:lists', 'read:tasks'], 'PHATTID_SCOPES overrides');
   assertEq(phattId.requiredScope('PATCH', '/api/list-items/abc'), 'write:lists', 'PATCH list item -> write:lists');
   assertEq(phattId.requiredScope('POST', '/api/tasks/7/toggle'), 'write:tasks', 'toggle -> write:tasks');
   assertEq(phattId.requiredScope('GET', '/api/events/merged?from=a&to=b'), 'read:events', 'merged -> read:events (query ignored)');
@@ -95,7 +97,7 @@ async function keyStoreTest() {
       return { ok: true, json: async () => ({ alg: 'Ed25519', kid: 'k1', x: K.x }) };
     },
   });
-  const cfg = phattId.config({ PHATTID_HUB_URL: 'https://hub.example.test/' });
+  const cfg = phattId.config({ PHATTID_HUB_URL: 'https://hub.example.test/', PHATTID_AUD: AUD });
   const c1 = await store.verify(mint(K.privateKey, claimsFor('jordan')), cfg);
   assertEq(c1 && c1.username, 'jordan', 'verifies with fetched key');
   await store.verify(mint(K.privateKey, claimsFor('riley')), cfg);
@@ -113,7 +115,7 @@ async function httpTest() {
   process.env.PORT = '0';
   process.env.PHATTID_HUB_KEY = K.x;
   delete process.env.PHATTID_HUB_URL;
-  delete process.env.PHATTID_AUD;
+  process.env.PHATTID_AUD = AUD;
   delete process.env.PHATTID_SCOPES;
   delete process.env.HUB_PHATTID_ISSUER;
   delete require.cache[require.resolve('../server.js')];

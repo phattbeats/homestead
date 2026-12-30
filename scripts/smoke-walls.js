@@ -36,6 +36,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-smoke-walls-'));
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = '3095';
 process.env.ADMIN_PASSWORD = 'smoke-walls-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'smoke-walls-jordan-pw';
 process.env.RILEY_PASSWORD = 'smoke-walls-riley-pw';
 process.env.SESSION_SECRET = 'smoke-walls-secret-padding-to-meet-min-32-chars';

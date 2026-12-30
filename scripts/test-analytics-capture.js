@@ -24,7 +24,7 @@
 //
 // Out of scope (future PRs per the schema review):
 //   * dashboard (follow-up 2), Hearth read API (follow-up 3), rollups
-//     (follow-up 1) — separate branches per the owner's directive.
+//     (follow-up 1) — separate branches per Jordan's directive.
 
 'use strict';
 

@@ -29,6 +29,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-p2706-smoke-'));
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = '3194';
 process.env.ADMIN_PASSWORD = 'smoke-oidc-link-admin-pw';
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.JORDAN_PASSWORD = 'p2706-test-pw';
 process.env.SESSION_SECRET = '***-padding-to-meet-min-32-chars';
 process.env.NODE_ENV = 'production';

@@ -47,6 +47,7 @@ fs.mkdirSync(verifyOut, { recursive: true });
 
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = String(port);
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.ADMIN_PASSWORD = 'smoke-forum-skins-admin-pw';
 process.env.JORDAN_PASSWORD = jordanPassword;
 process.env.SESSION_SECRET = 'smoke-forum-skins-secret-padding-to-meet-min-32-chars';
@@ -111,8 +112,8 @@ async function seed() {
   const rules = await post('admin', 'household', 'Porch rules (be nice, no politics at dinner)', 'Be kind. Tag spoilers. Put the leftovers back.');
   await as('admin', 'PATCH', `/api/forum/threads/${rules.id}`, { sticky: true });
   const light = await post('morgan', 'household', 'Who keeps leaving the porch light on??',
-    "Third night in a row. I'm not naming names but their initials rhyme with \"Shmandon\".");
-  await reply('jordan', light.id, '> morgan wrote:\n> their initials rhyme with "Shmandon"\nSlander. Defamation. I\'m calling a moderator.');
+    "Third night in a row. I'm not naming names but their initials rhyme with \"Shmordan\".");
+  await reply('jordan', light.id, '> morgan wrote:\n> their initials rhyme with "Shmordan"\nSlander. Defamation. I\'m calling a moderator.');
   await reply('riley', light.id, 'It was the cat. The cat has thumbs now.');
   await as('riley', 'POST', `/api/walls/household/posts/${light.id}/reactions`, { emoji: 'joy' });
   await as('jordan', 'POST', `/api/walls/household/posts/${light.id}/reactions`, { emoji: 'fire' });

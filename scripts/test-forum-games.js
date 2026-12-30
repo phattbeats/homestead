@@ -16,6 +16,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'homestead-forum-games-'));
 const PORT = 3293;
 process.env.DATA_DIR = tmpDir;
 process.env.PORT = String(PORT);
+process.env.SEED_MEMBERS = process.env.SEED_MEMBERS || 'jordan,riley'; // fresh installs seed only admin
 process.env.ADMIN_PASSWORD = 'forum-games-test-pw';
 process.env.JORDAN_PASSWORD = 'forum-games-test-pw';
 process.env.NODE_ENV = 'production';

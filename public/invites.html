@@ -257,7 +257,8 @@ async function mintInvite() {
   btn.disabled = true;
   try {
     const inv = await api('POST', '/api/invites', { wall_slug, expires_in_days, max_uses, note: note || undefined });
-    document.getElementById('mintUrl').textContent = inv.url;
+    // Server sends PUBLIC_URL-absolute, or a relative path when PUBLIC_URL is unset.
+    document.getElementById('mintUrl').textContent = new URL(inv.url, window.location.origin).href;
     resultEl.classList.add('show');
     document.getElementById('noteInput').value = '';
     await loadInvites();
