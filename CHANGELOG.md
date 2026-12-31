@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.6.8 (2026-12-31)
+
+**In short:** five new forum features (polls, "now playing", karma, moods and a Forum Games board), security fixes for proxy sign-in, app tokens, the default admin password and a leaked Plex token, and a list of bug fixes. v0.6.1 to v0.6.7 had no section of their own, so their changes are listed here too.
+
+**Before you upgrade:**
+
+- **Cloned the repo? Clone it again.** The Git history was rewritten and the repository recreated on 2026-12-30, so every commit ID changed and `git pull` on an old clone will not work. Do not push branches from an old clone.
+- **Sign in through a reverse proxy (`X-authentik-username`)?** Set `HOMESTEAD_TRUSTED_PROXIES` first, or that sign-in stops working. Local and OIDC login are not affected.
+- **Relied on built-in hosts?** Set `PUBLIC_URL`, and `PLEX_URL`, `KAVITA_URL`, `PHATTID_AUD` and `GAZETTE_EXTERNAL_HOST_DIR` where you use them.
+- **New install?** `ADMIN_PASSWORD` is now required.
+- **Set `COMMIT_SHA` yourself?** Remove it. The image already carries its own, and yours would make `/api/version` report the wrong commit.
+
+### The Forum: "now playing"
+
+Members can say what they are listening to, watching, reading or playing (up to 120 characters) in **User CP**. It shows in Who's Online and in the postbit's member column, and disappears after 12 hours. It is set by hand; nothing is read from Plex. API: `PATCH /api/forum/me` with `{ now_playing: { kind, text } }` (or `null` to clear), returned as `nowPlaying`. Stored in three new additive columns on `users`.
+
 ### The Forum: Fun Zone → Forum Games
 
 The board index has a new **Fun Zone** category with one board, **Forum Games** 🎲. It comes with two sticky threads posted by Hearth: **Count to 1000** and **Word Association**. Existing installs get the board once, on the first boot after upgrading. If an admin deletes it, it stays deleted. If a `forum-games` wall already exists, it is filed under Fun Zone and keeps its name, and no threads are added.
@@ -71,7 +89,7 @@ An installed app's token used to work like a full login on any `/api` route that
 
 ### `/api/version` reports the release tag
 
-Release images are built with `APP_VERSION` set from the git tag, and `/api/version` and `/api/health` report that ahead of `package.json`. Until now they said `0.6.0` on every v0.6.x release. `package.json` is now 0.6.7.
+Release images are built with `APP_VERSION` set from the git tag, and `/api/version` and `/api/health` report that ahead of `package.json`. Until now they said `0.6.0` on every v0.6.x release. `package.json` now matches the release (0.6.8).
 
 ### PHATT ID assertions
 
